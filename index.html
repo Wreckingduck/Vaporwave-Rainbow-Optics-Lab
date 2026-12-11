@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>虹與霓光學實驗室 // VAPORWAVE OPTICS LAB</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Orbitron:wght@500;700;900&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --vp-pink: #ff71ce;
+      --vp-cyan: #01cdfe;
+      --vp-mint: #05ffa1;
+      --vp-purple: #b967ff;
+      --vp-yellow: #fffb96;
+      --vp-bg-deep: #120428;
+      --vp-bg-mid: #240b4c;
+      --vp-panel: rgba(24, 10, 52, 0.86);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Noto Sans TC', sans-serif;
+      background: linear-gradient(180deg, #0b021d 0%, #1d0842 45%, #3b0d54 78%, #16062e 100%);
+      color: #f8f5ff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 蒸汽波透視網格地板背景 */
+    .vaporwave-grid-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .vaporwave-grid-plane {
+      position: absolute;
+      left: -50%;
+      right: -50%;
+      bottom: -15%;
+      height: 55vh;
+      background-image:
+        linear-gradient(to right, rgba(255, 113, 206, 0.28) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(1, 205, 254, 0.32) 1px, transparent 1px);
+      background-size: 48px 36px;
+      transform: perspective(360px) rotateX(62deg);
+      transform-origin: bottom center;
+      mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.95) 20%, transparent 95%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.95) 20%, transparent 95%);
+    }
+
+    /* 復古掃描線 */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.018) 0px,
+        rgba(255, 255, 255, 0.018) 1px,
+        transparent 2px,
+        transparent 4px
+      );
+    }
+
+    .font-orbitron {
+      font-family: 'Orbitron', 'Noto Sans TC', sans-serif;
+    }
+
+    .font-retro {
+      font-family: 'VT323', 'Noto Sans TC', monospace;
+    }
+
+    /* 復古 Win95 x Synthwave 視窗卡片 */
+    .win95-window {
+      background: var(--vp-panel);
+      border: 2px solid #01cdfe;
+      box-shadow:
+        4px 4px 0px #ff71ce,
+        0 0 22px rgba(1, 205, 254, 0.28);
+      backdrop-filter: blur(8px);
+    }
+
+    .win95-titlebar {
+      background: linear-gradient(90deg, #ff71ce 0%, #b967ff 50%, #01cdfe 100%);
+      color: #120428;
+      font-weight: 900;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #01cdfe;
+      letter-spacing: 0.04em;
+    }
+
+    .win95-btn-box {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .win95-ctrl {
+      width: 18px;
+      height: 18px;
+      background: #e5d9ff;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #2b1055;
+      border-bottom: 2px solid #2b1055;
+      color: #120428;
+      font-size: 11px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      user-select: none;
+    }
+
+    /* 霓虹發光文字 */
+    .neon-text-pink {
+      color: #ff71ce;
+      text-shadow: 0 0 8px rgba(255, 113, 206, 0.8), 0 0 18px rgba(255, 113, 206, 0.45);
+    }
+
+    .neon-text-cyan {
+      color: #01cdfe;
+      text-shadow: 0 0 8px rgba(1, 205, 254, 0.8), 0 0 18px rgba(1, 205, 254, 0.45);
+    }
+
+    .neon-text-mint {
+      color: #05ffa1;
+      text-shadow: 0 0 8px rgba(5, 255, 161, 0.75);
+    }
+
+    /* 導覽頁籤按鈕 */
+    .tab-btn {
+      background: rgba(28, 12, 60, 0.85);
+      border: 2px solid rgba(185, 103, 255, 0.6);
+      color: #e9d8fd;
+      transition: all 0.18s ease;
+      box-shadow: 3px 3px 0px rgba(1, 205, 254, 0.45);
+    }
+
+    .tab-btn:hover {
+      border-color: #01cdfe;
+      color: #ffffff;
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px #ff71ce;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(255, 113, 206, 0.28), rgba(1, 205, 254, 0.28));
+      border-color: #05ffa1;
+      color: #05ffa1;
+      box-shadow: 4px 4px 0px #ff71ce, 0 0 16px rgba(5, 255, 161, 0.45);
+    }
+
+    /* 自訂滑桿樣式 */
+    input[type="range"].vp-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #7f00ff, #01cdfe, #05ffa1, #fffb96, #ff71ce, #ff2a6d);
+      outline: none;
+      border: 1px solid #ffffff;
+    }
+
+    input[type="range"].vp-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #ff71ce;
+      box-shadow: 0 0 12px #01cdfe;
+      cursor: pointer;
+    }
+
+    input[type="range"].vp-slider-cyan {
+      background: linear-gradient(90deg, #240b4c, #01cdfe, #ff71ce);
+    }
+
+    /* Canvas 自適應容器 */
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      border: 2px solid #b967ff;
+      background: radial-gradient(circle at center, #1c0b3b 0%, #090218 100%);
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 復古按鈕 */
+    .vp-action-btn {
+      background: linear-gradient(90deg, #ff71ce, #b967ff);
+      color: #120428;
+      font-weight: 800;
+      border: 2px solid #ffffff;
+      box-shadow: 3px 3px 0px #01cdfe;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .vp-action-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px #05ffa1;
+    }
+
+    .vp-action-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #01cdfe;
+    }
+
+    .vp-chip-btn {
+      background: rgba(18, 4, 40, 0.9);
+      border: 1.5px solid #01cdfe;
+      color: #01cdfe;
+      transition: all 0.15s ease;
+    }
+
+    .vp-chip-btn:hover {
+      background: #01cdfe;
+      color: #120428;
+      font-weight: 700;
+    }
+
+    .vp-chip-danger {
+      border-color: #ff71ce;
+      color: #ff71ce;
+    }
+
+    .vp-chip-danger:hover {
+      background: #ff71ce;
+      color: #120428;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-pink-500 selection:text-white">
+  <!-- 背景網格與掃描線 -->
+  <div class="vaporwave-grid-bg" aria-hidden="true">
+    <div class="vaporwave-grid-plane"></div>
+  </div>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <!-- 主容器 -->
+  <div class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+    <!-- 頂部橫幅 Banner -->
+    <header class="win95-window rounded-xl overflow-hidden mb-5">
+      <div class="win95-titlebar">
+        <div class="flex items-center gap-2 text-xs sm:text-sm">
+          <span>🌈</span>
+          <span class="font-orbitron tracking-wider">NCU_OPTICS_CAPSTONE // RAINBOW_SIMULATOR_V2.0.EXE</span>
+        </div>
+        <div class="win95-btn-box">
+          <span class="win95-ctrl">_</span>
+          <span class="win95-ctrl">□</span>
+          <span class="win95-ctrl">×</span>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-gradient-to-r from-[#170636]/95 via-[#270b54]/90 to-[#140730]/95">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-pink-500/20 border border-pink-400 text-pink-300 mb-2">
+            <span>✦ 光電系期末專題博覽會互動展台 ✦</span>
+            <span class="font-orbitron text-cyan-300">400–650 nm</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white">
+            <span class="neon-text-pink">虹與霓</span>光學物理互動模擬系統
+          </h1>
+          <p class="text-xs sm:text-sm text-purple-200 mt-1.5 max-w-2xl leading-relaxed">
+            結合水滴幾何光學光線追蹤、真實雙層虹霓天空視角、Python 邊界防呆實測器與色散解析解對照，支援現場輸入任意數值或非法字串驗證程式強健性。
+          </p>
+        </div>
+
+        <!-- 全域同步波長狀態卡 -->
+        <div class="bg-[#0e0322]/90 border-2 border-[#05ffa1] rounded-xl p-3.5 sm:min-w-[290px] shadow-[0_0_16px_rgba(5,255,161,0.25)]">
+          <div class="flex items-center justify-between text-xs text-cyan-300 mb-1">
+            <span>目前全域鎖定波長 $\lambda$</span>
+            <span id="globalColorBadge" class="px-2 py-0.5 rounded font-bold text-[#120428]" style="background:#ffdf00;">黃光 589.0 nm</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center mt-2 pt-2 border-t border-purple-700/60">
+            <div>
+              <div class="text-[11px] text-purple-300">折射率 $n(\lambda)$</div>
+              <div id="globalNDisplay" class="font-orbitron text-sm sm:text-base font-bold neon-text-mint">1.3324</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-purple-300">主虹角半徑</div>
+              <div id="globalPrimaryDisplay" class="font-orbitron text-sm sm:text-base font-bold neon-text-pink">42.12°</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-purple-300">副虹角半徑</div>
+              <div id="globalSecondaryDisplay" class="font-orbitron text-sm sm:text-base font-bold neon-text-cyan">51.40°</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 五大模組導覽列 -->
+    <nav class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 mb-6" aria-label="模擬器功能分頁">
+      <button type="button" data-tab="raytrace" class="tab-btn active rounded-xl p-3 text-left flex flex-col justify-between">
+        <span class="font-orbitron text-[11px] opacity-80">MODULE 01</span>
+        <span class="text-sm sm:text-base font-bold mt-0.5">🔦 光線追蹤模擬</span>
+      </button>
+      <button type="button" data-tab="skyview" class="tab-btn rounded-xl p-3 text-left flex flex-col justify-between">
+        <span class="font-orbitron text-[11px] opacity-80">MODULE 02</span>
+        <span class="text-sm sm:text-base font-bold mt-0.5">🌅 真實天空彩虹</span>
+      </button>
+      <button type="button" data-tab="guardlab" class="tab-btn rounded-xl p-3 text-left flex flex-col justify-between">
+        <span class="font-orbitron text-[11px] opacity-80">MODULE 03</span>
+        <span class="text-sm sm:text-base font-bold mt-0.5">🛡️ 波長實驗與防呆</span>
+      </button>
+      <button type="button" data-tab="analysis" class="tab-btn rounded-xl p-3 text-left flex flex-col justify-between">
+        <span class="font-orbitron text-[11px] opacity-80">MODULE 04</span>
+        <span class="text-sm sm:text-base font-bold mt-0.5">📈 色散數據分析</span>
+      </button>
+      <button type="button" data-tab="quiz" class="tab-btn rounded-xl p-3 text-left flex flex-col justify-between col-span-2 sm:col-span-1">
+        <span class="font-orbitron text-[11px] opacity-80">MODULE 05</span>
+        <span class="text-sm sm:text-base font-bold mt-0.5">🎮 互動小測驗</span>
+      </button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- 分頁 1：光線追蹤模擬 (Ray Tracing Simulation)              -->
+    <!-- ========================================================= -->
+    <section id="tab-raytrace" class="tab-panel space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- 左側 Canvas 視覺區 -->
+        <div class="lg:col-span-7 win95-window rounded-xl overflow-hidden flex flex-col">
+          <div class="win95-titlebar">
+            <span class="text-xs sm:text-sm">💧 球形水滴內部反射與最小偏折角焦散模擬 (DROPLET_RAY_TRACE)</span>
+            <span class="font-orbitron text-xs">CANVAS_2D</span>
+          </div>
+          <div class="p-3 sm:p-4 flex-1 flex flex-col">
+            <div class="canvas-frame rounded-lg h-[330px] sm:h-[420px]">
+              <canvas id="rayCanvas"></canvas>
+            </div>
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-purple-200 bg-[#100326]/90 p-2.5 rounded-lg border border-purple-700/60">
+              <div class="flex items-center gap-3 flex-wrap">
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full inline-block bg-white"></span> 入射太陽光</span>
+                <span class="inline-flex items-center gap-1.5"><span id="legendRaySwatch" class="w-3 h-3 rounded-full inline-block bg-yellow-300"></span> 折射與內部反射光路</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full inline-block border border-dashed border-cyan-300"></span> 法線 (Normal)</span>
+              </div>
+              <span id="causticAlertBadge" class="font-bold text-emerald-300">提示：拖動入射角觀察光線在最小偏折角處折返！</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側控制與公式推導面板 -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="win95-window rounded-xl overflow-hidden">
+            <div class="win95-titlebar">
+              <span class="text-xs sm:text-sm">🎛️ 光學參數控制台</span>
+              <span class="font-orbitron text-xs">CTRL</span>
+            </div>
+            <div class="p-4 space-y-4">
+              <!-- 反射次數切換 -->
+              <div>
+                <label class="block text-xs font-bold text-cyan-300 mb-2">選擇彩虹階數（內部反射次數 $m$）：</label>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" id="modePrimaryBtn" class="vp-action-btn rounded-lg py-2 px-2 text-xs sm:text-sm">
+                    主虹 ($m=1$)
+                  </button>
+                  <button type="button" id="modeSecondaryBtn" class="vp-chip-btn rounded-lg py-2 px-2 text-xs sm:text-sm font-bold">
+                    副虹 ($m=2$)
+                  </button>
+                  <button type="button" id="modeBundleBtn" class="vp-chip-btn rounded-lg py-2 px-2 text-xs sm:text-sm font-bold">
+                    平行光束焦散
+                  </button>
+                </div>
+              </div>
+
+              <!-- 入射角控制 -->
+              <div>
+                <div class="flex justify-between items-center text-xs sm:text-sm mb-1">
+                  <span class="font-bold text-pink-300">入射角 $i$（$\theta_1$）：</span>
+                  <span class="font-orbitron font-bold text-white"><span id="incAngleVal">59.4</span>°</span>
+                </div>
+                <input type="range" id="incAngleSlider" class="vp-slider vp-slider-cyan" min="0" max="89" step="0.1" value="59.4" />
+                <div class="flex justify-between text-[11px] text-purple-300 mt-1">
+                  <span>0°（正射水滴中心）</span>
+                  <button type="button" id="snapOptimalAngleBtn" class="text-emerald-300 underline hover:text-emerald-200 font-bold">
+                    ⚡ 一鍵跳至當前最小偏折角極值
+                  </button>
+                  <span>89°（掠射邊緣）</span>
+                </div>
+              </div>
+
+              <!-- 波長控制 -->
+              <div>
+                <div class="flex justify-between items-center text-xs sm:text-sm mb-1">
+                  <span class="font-bold text-cyan-300">入射光波長 $\lambda$：</span>
+                  <span class="font-orbitron font-bold text-white"><span id="rayWaveVal">589</span> nm</span>
+                </div>
+                <input type="range" id="rayWaveSlider" class="vp-slider" min="400" max="650" step="1" value="589" />
+                <div class="flex justify-between text-[11px] text-purple-300 mt-1">
+                  <span>400 nm (紫)</span>
+                  <span>500 nm (綠)</span>
+                  <span>589 nm (黃)</span>
+                  <span>650 nm (紅)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 即時公式計算卡 -->
+          <div class="win95-window rounded-xl overflow-hidden">
+            <div class="win95-titlebar">
+              <span class="text-xs sm:text-sm">📐 司乃耳定律與偏折角即時運算</span>
+              <span class="font-orbitron text-xs">MATH</span>
+            </div>
+            <div class="p-4 space-y-2.5 text-xs sm:text-sm">
+              <div class="bg-[#0e0322] p-3 rounded-lg border border-purple-700/70 space-y-1.5 font-mono">
+                <div class="text-purple-300">1. 線性內插折射率：$n(\lambda) = \text{interp}(\lambda) = <span id="rtNVal" class="text-emerald-300 font-bold">1.3324</span>$</div>
+                <div class="text-purple-300">2. 司乃耳折射角：$r = \arcsin(\sin i / n) = <span id="rtRVal" class="text-cyan-300 font-bold">40.23°</span>$</div>
+                <div class="text-purple-300">3. 總偏折角公式：$D = 180^\circ m + 2i - 2(m+1)r$</div>
+                <div class="text-pink-300 font-bold text-sm pt-1 border-t border-purple-800">
+                  當前總偏折角 $D = <span id="rtDVal">137.88°</span>$ ｜ 觀測仰角 $= <span id="rtElevVal">42.12°</span>$
+                </div>
+              </div>
+              <div id="rtPhysicsExplain" class="text-xs text-purple-200 leading-relaxed bg-pink-500/10 border border-pink-400/40 rounded-lg p-3">
+                當入射角接近最小偏折角極值時，相鄰光線的出射方向高度集中（$dD/di = 0$），形成人眼可見的明亮虹彩焦散邊界。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 分頁 2：真實天空彩虹 (Real Sky Rainbow View)              -->
+    <!-- ========================================================= -->
+    <section id="tab-skyview" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-8 win95-window rounded-xl overflow-hidden">
+          <div class="win95-titlebar">
+            <span class="text-xs sm:text-sm">🌅 雙層虹霓天空視角與亞歷山大暗帶模擬 (SKY_RAINBOW_VIEW)</span>
+            <span class="font-orbitron text-xs">40°–54° ARC</span>
+          </div>
+          <div class="p-3 sm:p-4">
+            <div class="canvas-frame rounded-lg h-[360px] sm:h-[450px]">
+              <canvas id="skyCanvas"></canvas>
+            </div>
+            <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+              <div class="bg-[#120428] border border-pink-500/50 rounded-lg p-2.5">
+                <span class="font-bold text-pink-300 block">● 主虹 (Primary Rainbow)</span>
+                <span class="text-purple-200">角半徑約 40.6°–42.4°，色序為<strong class="text-white">紅外紫內</strong>（經 1 次內部反射）。</span>
+              </div>
+              <div class="bg-[#120428] border border-purple-500/50 rounded-lg p-2.5">
+                <span class="font-bold text-purple-300 block">● 亞歷山大暗帶 (Dark Band)</span>
+                <span class="text-purple-200">介於 42.4° 與 50.4° 之間，因無一次或二次反射焦散光線進入而顯得較暗。</span>
+              </div>
+              <div class="bg-[#120428] border border-cyan-500/50 rounded-lg p-2.5">
+                <span class="font-bold text-cyan-300 block">● 副虹 / 霓 (Secondary Rainbow)</span>
+                <span class="text-purple-200">角半徑約 50.4°–53.6°，色序反轉為<strong class="text-white">紅內紫外</strong>（經 2 次內部反射）。</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 space-y-5">
+          <div class="win95-window rounded-xl overflow-hidden">
+            <div class="win95-titlebar">
+              <span class="text-xs sm:text-sm">🔭 觀測者視角與波長標定</span>
+              <span class="font-orbitron text-xs">SCOPE</span>
+            </div>
+            <div class="p-4 space-y-4">
+              <div>
+                <div class="flex justify-between text-xs sm:text-sm mb-1">
+                  <span class="font-bold text-pink-300">標定光波長 $\lambda$：</span>
+                  <span class="font-orbitron font-bold text-white"><span id="skyWaveVal">589</span> nm</span>
+                </div>
+                <input type="range" id="skyWaveSlider" class="vp-slider" min="400" max="650" step="1" value="589" />
+              </div>
+
+              <div class="space-y-2 pt-2 border-t border-purple-700/60">
+                <label class="flex items-center justify-between text-xs sm:text-sm text-purple-100 cursor-pointer">
+                  <span>顯示標定波長發光追蹤圓弧</span>
+                  <input type="checkbox" id="toggleMarkerArc" checked class="w-4 h-4 accent-pink-500" />
+                </label>
+                <label class="flex items-center justify-between text-xs sm:text-sm text-purple-100 cursor-pointer">
+                  <span>顯示仰角量角器刻度 (40° / 42° / 51° / 54°)</span>
+                  <input type="checkbox" id="toggleAngleGrid" checked class="w-4 h-4 accent-cyan-400" />
+                </label>
+              </div>
+
+              <div class="bg-[#0e0322] border border-cyan-500/50 rounded-xl p-3.5 space-y-2 text-xs">
+                <div class="font-bold text-cyan-300 text-sm">📍 當前標定波長光環位置</div>
+                <div class="flex justify-between py-1 border-b border-purple-800/70">
+                  <span class="text-purple-300">選定波長 $\lambda$：</span>
+                  <span id="skyInfoWave" class="font-orbitron font-bold text-white">589 nm</span>
+                </div>
+                <div class="flex justify-between py-1 border-b border-purple-800/70">
+                  <span class="text-purple-300">主虹仰角（內圈）：</span>
+                  <span id="skyInfoPrimary" class="font-orbitron font-bold neon-text-pink">42.12°</span>
+                </div>
+                <div class="flex justify-between py-1">
+                  <span class="text-purple-300">副虹仰角（外圈）：</span>
+                  <span id="skyInfoSecondary" class="font-orbitron font-bold neon-text-cyan">51.40°</span>
+                </div>
+              </div>
+
+              <div class="text-xs text-purple-200 bg-purple-900/30 p-3 rounded-lg border border-purple-600/50 leading-relaxed">
+                <strong>💡 現場演示技巧：</strong>將滑桿從 <span class="text-purple-300 font-bold">400 nm（紫）</span> 慢慢拉向 <span class="text-pink-300 font-bold">650 nm（紅）</span>，可以清楚看到主虹虛線向外擴張、副虹虛線向內收縮，完美印證兩者色彩順序相反的物理現象！
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 分頁 3：波長互動實驗與邊界防呆測試 (Edge-Case Guard Lab)   -->
+    <!-- ========================================================= -->
+    <section id="tab-guardlab" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- 左側：現場同學自由測試與防呆模擬器 -->
+        <div class="lg:col-span-6 win95-window rounded-xl overflow-hidden">
+          <div class="win95-titlebar">
+            <span class="text-xs sm:text-sm">🛡️ 波長互動實驗與邊界防呆測試台 (EDGE_CASE_TESTER)</span>
+            <span class="font-orbitron text-xs">GUARD_OK</span>
+          </div>
+          <div class="p-4 sm:p-5 space-y-4">
+            <div class="bg-pink-500/15 border border-pink-400/60 rounded-xl p-3 text-xs sm:text-sm text-pink-100">
+              <strong>🎯 博覽會關卡 1 實測區：</strong>此輸入框刻意保留自由文字輸入（對應 Python <code>float(input(...))</code> 與 <code>if user_input &lt; 400 or user_input &gt; 650</code>），歡迎現場同學隨意輸入<strong>正常值、邊界值、超界數字或亂碼文字</strong>測試防呆機制！
+            </div>
+
+            <div>
+              <label for="guardTextInput" class="block text-sm font-bold text-cyan-300 mb-1.5">
+                請輸入光波長 (400 ~ 650 nm)：
+              </label>
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <input
+                  type="text"
+                  id="guardTextInput"
+                  value="589"
+                  placeholder="例如：589、400、800 或 abc..."
+                  class="flex-1 bg-[#0a021a] border-2 border-[#01cdfe] focus:border-[#05ffa1] rounded-xl px-4 py-2.5 text-white font-orbitron text-base outline-none shadow-inner"
+                />
+                <button type="button" id="runGuardTestBtn" class="vp-action-btn rounded-xl px-5 py-2.5 text-sm sm:text-base whitespace-nowrap">
+                  ▶ 執行驗證計算
+                </button>
+              </div>
+            </div>
+
+            <!-- 一鍵快速測試按鈕組 -->
+            <div>
+              <div class="text-xs font-bold text-purple-300 mb-2">⚡ 一鍵測試預設案例（點擊立即帶入並執行）：</div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                <button type="button" class="quick-test-btn vp-chip-btn rounded-lg py-2 px-2.5 text-left" data-val="589">
+                  <div class="font-bold">✅ 正常值：589</div>
+                  <div class="text-[11px] opacity-80">鈉黃光標準測試</div>
+                </button>
+                <button type="button" class="quick-test-btn vp-chip-btn rounded-lg py-2 px-2.5 text-left" data-val="400">
+                  <div class="font-bold">✅ 邊界下限：400</div>
+                  <div class="text-[11px] opacity-80">紫光邊界特例</div>
+                </button>
+                <button type="button" class="quick-test-btn vp-chip-btn rounded-lg py-2 px-2.5 text-left" data-val="650">
+                  <div class="font-bold">✅ 邊界上限：650</div>
+                  <div class="text-[11px] opacity-80">紅光邊界特例</div>
+                </button>
+                <button type="button" class="quick-test-btn vp-chip-btn vp-chip-danger rounded-lg py-2 px-2.5 text-left" data-val="399.9">
+                  <div class="font-bold">🚫 超界下限：399.9</div>
+                  <div class="text-[11px] opacity-80">觸發 &lt; 400 攔截</div>
+                </button>
+                <button type="button" class="quick-test-btn vp-chip-btn vp-chip-danger rounded-lg py-2 px-2.5 text-left" data-val="800">
+                  <div class="font-bold">🚫 極端超界：800</div>
+                  <div class="text-[11px] opacity-80">紅外線超界攔截</div>
+                </button>
+                <button type="button" class="quick-test-btn vp-chip-btn vp-chip-danger rounded-lg py-2 px-2.5 text-left" data-val="abc">
+                  <div class="font-bold">🚫 非數字：abc</div>
+                  <div class="text-[11px] opacity-80">觸發 ValueError</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- 復古系統執行結果終端機 -->
+            <div class="bg-[#090117] border-2 border-purple-600 rounded-xl p-3.5 font-mono text-xs sm:text-sm space-y-2">
+              <div class="flex items-center justify-between text-[11px] text-purple-400 border-b border-purple-800 pb-1">
+                <span>PYTHON_RUNTIME_STDOUT // 虹與霓2.py</span>
+                <span id="guardStatusTag" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">輸入成功</span>
+              </div>
+              <div id="guardTerminalOutput" class="space-y-1 text-emerald-300 leading-relaxed">
+                <div>&gt;&gt;&gt; 請輸入光波長 (400~650 nm)：589</div>
+                <div>輸入成功</div>
+                <div class="text-cyan-300">波長： 589.0 nm</div>
+                <div class="text-cyan-300">折射率 (np.interp)： 1.332386</div>
+                <div class="text-pink-300">主虹角度 (數值解 / 解析解)： 42.12° / 42.12°</div>
+                <div class="text-pink-300">副虹角度 (數值解 / 解析解)： 51.40° / 51.40°</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側：Python 核心防呆程式碼對照與測試紀錄 -->
+        <div class="lg:col-span-6 space-y-5">
+          <div class="win95-window rounded-xl overflow-hidden">
+            <div class="win95-titlebar">
+              <span class="text-xs sm:text-sm">🐍 原始 Python 防呆與防覆蓋邏輯對照</span>
+              <span class="font-orbitron text-xs">SOURCE</span>
+            </div>
+            <div class="p-4 space-y-3">
+              <pre class="bg-[#0b021d] border border-cyan-500/50 rounded-xl p-3 text-xs text-cyan-200 overflow-x-auto leading-relaxed font-mono"><code># 1. 非數字防呆 (攔截英文、符號、空白)
+try:
+    user_input = float(input("請輸入光波長 (400~650 nm)："))
+except ValueError:
+    print("輸入錯誤 請輸入數字")
+    exit()
+
+# 2. 物理定義域邊界條件 (限制可見光 400~650 nm)
+if user_input < 400 or user_input > 650:
+    print("輸入錯誤 波長必須介於 400~650 nm")
+    exit()
+
+# 3. 陣列分離繪圖 (修正 AI 原本把使用者紅點覆蓋的 Bug)
+plt.plot(wavelengths[:-1], primary[:-1], 'o-', label='Primary Rainbow')
+plt.scatter(user_input, rainbow_radius(n_user, 1), color='red')</code></pre>
+
+              <!-- 測試歷史紀錄表 -->
+              <div>
+                <div class="flex items-center justify-between text-xs font-bold text-pink-300 mb-1.5">
+                  <span>📋 現場實測紀錄 Log（最近 5 筆）：</span>
+                  <button type="button" id="clearLogBtn" class="text-purple-300 hover:text-white underline">清除紀錄</button>
+                </div>
+                <div class="overflow-x-auto border border-purple-700/70 rounded-lg">
+                  <table class="w-full text-xs text-left">
+                    <thead class="bg-purple-950/90 text-cyan-300">
+                      <tr>
+                        <th class="p-2">輸入字串</th>
+                        <th class="p-2">攔截狀態</th>
+                        <th class="p-2">主虹 / 副虹</th>
+                      </tr>
+                    </thead>
+                    <tbody id="guardLogBody" class="divide-y divide-purple-800/50 bg-[#0e0322]/90">
+                      <tr>
+                        <td class="p-2 font-mono text-white">589</td>
+                        <td class="p-2 text-emerald-300 font-bold">✅ 通過驗證</td>
+                        <td class="p-2 font-mono text-pink-300">42.12° / 51.40°</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 分頁 4：數據分析 (Data Analysis & Dispersion Curve)        -->
+    <!-- ========================================================= -->
+    <section id="tab-analysis" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- 色散曲線圖表 -->
+        <div class="lg:col-span-7 win95-window rounded-xl overflow-hidden">
+          <div class="win95-titlebar">
+            <span class="text-xs sm:text-sm">📈 主虹與副虹角半徑色散曲線 (DISPERSION_CURVE_PLOT)</span>
+            <span class="font-orbitron text-xs">MATPLOTLIB_PORT</span>
+          </div>
+          <div class="p-3 sm:p-4">
+            <div class="canvas-frame rounded-lg h-[340px] sm:h-[410px]">
+              <canvas id="chartCanvas"></canvas>
+            </div>
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs bg-[#120428] p-2.5 rounded-lg border border-purple-700/60">
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="inline-flex items-center gap-1.5 text-pink-300"><span class="w-3 h-0.5 bg-[#ff71ce] inline-block"></span> 主虹曲線 (Primary)</span>
+                <span class="inline-flex items-center gap-1.5 text-cyan-300"><span class="w-3 h-0.5 bg-[#01cdfe] inline-block"></span> 副虹曲線 (Secondary)</span>
+                <span class="inline-flex items-center gap-1.5 text-red-400 font-bold">● User Primary</span>
+                <span class="inline-flex items-center gap-1.5 text-blue-400 font-bold">● User Secondary</span>
+              </div>
+              <span class="text-purple-300">懸停或點擊圖表可查看各節點數值</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 數值解 vs 解析解對照表 -->
+        <div class="lg:col-span-5 win95-window rounded-xl overflow-hidden flex flex-col">
+          <div class="win95-titlebar">
+            <span class="text-xs sm:text-sm">🧮 數值搜尋解 vs 解析解誤差驗證表</span>
+            <span class="font-orbitron text-xs">VERIFY</span>
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+            <div class="text-xs text-purple-200 leading-relaxed">
+              程式同時實作了 <strong>100,000 點網格搜尋（<code>rainbow_radius</code>）</strong>與<strong>微積分極值解析解（<code>rainbow_radius_analytic</code>）</strong>：$i_{\text{opt}} = \arccos\sqrt{(n^2-1)/k}$（主虹 $k=3$，副虹 $k=8$），兩者誤差小於 $10^{-5}$ 度。
+            </div>
+
+            <div class="overflow-x-auto border border-cyan-500/50 rounded-xl">
+              <table class="w-full text-xs text-center">
+                <thead class="bg-purple-950 text-cyan-300 font-bold">
+                  <tr>
+                    <th class="p-2">波長 (nm)</th>
+                    <th class="p-2">折射率 $n$</th>
+                    <th class="p-2">主虹 (數值/解析)</th>
+                    <th class="p-2">副虹 (數值/解析)</th>
+                  </tr>
+                </thead>
+                <tbody id="dispersionTableBody" class="divide-y divide-purple-800/60 bg-[#0d0221]">
+                  <!-- 由 JS 動態填入 6 個基準點 + 使用者輸入點 -->
+                </tbody>
+              </table>
+            </div>
+
+            <div class="bg-emerald-500/10 border border-emerald-400/50 rounded-xl p-3 text-xs text-emerald-200 space-y-1">
+              <div class="font-bold text-emerald-300">📊 正常色散 (Normal Dispersion) 結論：</div>
+              <div>• 波長 $\lambda \uparrow$（400 → 650 nm），折射率 $n \downarrow$（1.3435 → 1.3311）。</div>
+              <div>• 主虹角半徑隨波長增加而<strong>增大</strong>（40.58° → 42.31°），故紅光在最外圈。</div>
+              <div>• 副虹角半徑隨波長增加而<strong>減小</strong>（53.65° → 50.56°），故紫光在最外圈。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 分頁 5：互動小測驗 (Interactive Physics & Bug Quiz)        -->
+    <!-- ========================================================= -->
+    <section id="tab-quiz" class="tab-panel hidden">
+      <div class="max-w-3xl mx-auto win95-window rounded-xl overflow-hidden">
+        <div class="win95-titlebar">
+          <span class="text-xs sm:text-sm">🎮 光電博覽會挑戰賽：虹與霓物理＆AI除錯小測驗</span>
+          <span class="font-orbitron text-xs">QUIZ_MODE</span>
+        </div>
+        <div class="p-4 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-[#100326] p-3 rounded-xl border border-purple-600/70">
+            <div class="text-xs sm:text-sm text-purple-200">
+              答對題數：<span id="quizScoreText" class="font-orbitron font-bold text-emerald-300 text-base">0</span> / <span id="quizTotalText" class="font-orbitron">5</span> 題
+            </div>
+            <button type="button" id="resetQuizBtn" class="vp-chip-btn rounded-lg px-3 py-1.5 text-xs font-bold">
+              🔄 重新測驗
+            </button>
+          </div>
+
+          <div id="quizContainer" class="space-y-4">
+            <!-- 由 JS 動態生成題目 -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 復古系統彈出警告視窗（用於邊界防呆攔截提示） -->
+  <div id="retroModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="win95-window rounded-xl max-w-md w-full overflow-hidden animate-bounce-once">
+      <div class="win95-titlebar">
+        <span id="modalTitle" class="text-xs sm:text-sm">⚠️ SYSTEM_GUARD_EXCEPTION</span>
+        <button type="button" id="closeModalTopBtn" class="win95-ctrl cursor-pointer">×</button>
+      </div>
+      <div class="p-5 bg-[#160533] space-y-4">
+        <div class="flex items-start gap-3">
+          <div id="modalIcon" class="text-3xl">🛑</div>
+          <div class="space-y-1.5">
+            <div id="modalHeading" class="font-bold text-base sm:text-lg neon-text-pink">輸入錯誤：超出物理邊界</div>
+            <p id="modalBody" class="text-xs sm:text-sm text-purple-100 leading-relaxed">
+              輸入錯誤 波長必須介於 400~650 nm
+            </p>
+          </div>
+        </div>
+        <div class="bg-[#0b021d] border border-purple-700 rounded-lg p-2.5 text-xs font-mono text-cyan-300" id="modalCodeDetail">
+          Exception: ValueError / DomainBoundaryError caught safely!
+        </div>
+        <div class="flex justify-end">
+          <button type="button" id="closeModalBtn" class="vp-action-btn rounded-lg px-5 py-2 text-sm">
+            確定 (OK)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 核心光學物理模型（100% 保留原始 Python 演算法與基準數據）
+    // =========================================================================
+    const BASE_WAVELENGTHS = [400, 450, 500, 550, 600, 650];
+    const BASE_REFRACTIVE_INDICES = [1.3435, 1.3380, 1.3350, 1.3334, 1.3321, 1.3311];
+
+    // 全域共享狀態
+    const state = {
+      wavelength: 589,
+      incidenceAngle: 59.4,
+      rayMode: 'primary', // 'primary' | 'secondary' | 'bundle'
+      showMarkerArc: true,
+      showAngleGrid: true
+    };
+
+    // 線性內插折射率 (對應 np.interp)
+    function interpRefractiveIndex(lambda) {
+      if (lambda <= BASE_WAVELENGTHS[0]) return BASE_REFRACTIVE_INDICES[0];
+      const lastIdx = BASE_WAVELENGTHS.length - 1;
+      if (lambda >= BASE_WAVELENGTHS[lastIdx]) return BASE_REFRACTIVE_INDICES[lastIdx];
+
+      for (let i = 0; i < lastIdx; i++) {
+        const w0 = BASE_WAVELENGTHS[i];
+        const w1 = BASE_WAVELENGTHS[i + 1];
+        if (lambda >= w0 && lambda <= w1) {
+          const t = (lambda - w0) / (w1 - w0);
+          return BASE_REFRACTIVE_INDICES[i] + t * (BASE_REFRACTIVE_INDICES[i + 1] - BASE_REFRACTIVE_INDICES[i]);
+        }
+      }
+      return BASE_REFRACTIVE_INDICES[0];
+    }
+
+    // 偏折角計算 (對應 Python deviation(n, theta1_deg, order))
+    function deviation(n, theta1Deg, order) {
+      if (n <= 1) throw new Error('n must be > 1');
+      const iRad = (theta1Deg * Math.PI) / 180;
+      const sinR = Math.sin(iRad) / n;
+      const rRad = Math.asin(Math.min(1, Math.max(-1, sinR)));
+      const rDeg = (rRad * 180) / Math.PI;
+      return 180 * order + 2 * theta1Deg - 2 * (order + 1) * rDeg;
+    }
+
+    // 數值最小偏折角搜尋 (對應 Python rainbow_radius(n, order))
+    function rainbowRadiusNumeric(n, order) {
+      const steps = 10000; // 前端高密度搜尋兼顧流暢度與精度 (< 0.0001°)
+      let dMin = Infinity;
+      for (let s = 0; s <= steps; s++) {
+        const theta = (90 * s) / steps;
+        const d = deviation(n, theta, order);
+        if (d < dMin) dMin = d;
+      }
+      return order === 1 ? 180 - dMin : dMin - 180;
+    }
+
+    // 解析解公式 (對應 Python rainbow_radius_analytic(n, order))
+    function rainbowRadiusAnalytic(n, order) {
+      const k = order === 1 ? 3 : 8;
+      const iRad = Math.acos(Math.sqrt((n * n - 1) / k));
+      const iDeg = (iRad * 180) / Math.PI;
+      const d = deviation(n, iDeg, order);
+      return {
+        radius: order === 1 ? 180 - d : d - 180,
+        optimalIncidenceDeg: iDeg,
+        dMin: d
+      };
+    }
+
+    // 波長轉 RGB 霓虹光譜色
+    function wavelengthToColor(wl, alpha = 1) {
+      let r = 0, g = 0, b = 0;
+      if (wl >= 380 && wl < 440) {
+        r = -(wl - 440) / (440 - 380);
+        g = 0;
+        b = 1;
+      } else if (wl >= 440 && wl < 490) {
+        r = 0;
+        g = (wl - 440) / (490 - 440);
+        b = 1;
+      } else if (wl >= 490 && wl < 510) {
+        r = 0;
+        g = 1;
+        b = -(wl - 510) / (510 - 490);
+      } else if (wl >= 510 && wl < 580) {
+        r = (wl - 510) / (580 - 510);
+        g = 1;
+        b = 0;
+      } else if (wl >= 580 && wl < 645) {
+        r = 1;
+        g = -(wl - 645) / (645 - 580);
+        b = 0;
+      } else if (wl >= 645 && wl <= 780) {
+        r = 1;
+        g = 0;
+        b = 0;
+      }
+      // 提亮飽和度以符合蒸汽波霓虹感
+      const R = Math.min(255, Math.round(r * 245 + 10));
+      const G = Math.min(255, Math.round(g * 245 + 10));
+      const B = Math.min(255, Math.round(b * 245 + 10));
+      return `rgba(${R}, ${G}, ${B}, ${alpha})`;
+    }
+
+    function getColorNameZh(wl) {
+      if (wl < 435) return '紫光';
+      if (wl < 485) return '藍光';
+      if (wl < 505) return '青光';
+      if (wl < 565) return '綠光';
+      if (wl < 595) return '黃光';
+      if (wl < 625) return '橙光';
+      return '紅光';
+    }
+
+    // =========================================================================
+    // 2. 全域狀態同步更新
+    // =========================================================================
+    function syncAllViews(newWavelength) {
+      if (typeof newWavelength === 'number' && !Number.isNaN(newWavelength)) {
+        state.wavelength = Math.min(650, Math.max(400, newWavelength));
+      }
+
+      const wl = state.wavelength;
+      const n = interpRefractiveIndex(wl);
+      const pRes = rainbowRadiusAnalytic(n, 1);
+      const sRes = rainbowRadiusAnalytic(n, 2);
+
+      // 更新頂部全域狀態列
+      document.getElementById('globalNDisplay').textContent = n.toFixed(4);
+      document.getElementById('globalPrimaryDisplay').textContent = `${pRes.radius.toFixed(2)}°`;
+      document.getElementById('globalSecondaryDisplay').textContent = `${sRes.radius.toFixed(2)}°`;
+
+      const badge = document.getElementById('globalColorBadge');
+      badge.textContent = `${getColorNameZh(wl)} ${wl.toFixed(1)} nm`;
+      badge.style.background = wavelengthToColor(wl, 1);
+      badge.style.color = wl >= 500 && wl <= 610 ? '#120428' : '#ffffff';
+
+      // 同步各分頁滑桿與讀數
+      document.getElementById('rayWaveSlider').value = Math.round(wl);
+      document.getElementById('rayWaveVal').textContent = wl.toFixed(1).replace(/\.0$/, '');
+      document.getElementById('skyWaveSlider').value = Math.round(wl);
+      document.getElementById('skyWaveVal').textContent = wl.toFixed(1).replace(/\.0$/, '');
+
+      document.getElementById('skyInfoWave').textContent = `${wl.toFixed(1).replace(/\.0$/, '')} nm`;
+      document.getElementById('skyInfoPrimary').textContent = `${pRes.radius.toFixed(2)}°`;
+      document.getElementById('skyInfoSecondary').textContent = `${sRes.radius.toFixed(2)}°`;
+
+      updateRayTraceMathPanel();
+      drawRayTracingCanvas();
+      drawSkyRainbowCanvas();
+      drawDispersionChart();
+      renderDispersionTable();
+    }
+
+    // =========================================================================
+    // 3. 分頁 1：水滴光線追蹤模擬 Canvas
+    // =========================================================================
+    function updateRayTraceMathPanel() {
+      const n = interpRefractiveIndex(state.wavelength);
+      const iDeg = state.incidenceAngle;
+      const order = state.rayMode === 'secondary' ? 2 : 1;
+      const iRad = (iDeg * Math.PI) / 180;
+      const rRad = Math.asin(Math.sin(iRad) / n);
+      const rDeg = (rRad * 180) / Math.PI;
+      const dDeg = deviation(n, iDeg, order);
+      const elevDeg = order === 1 ? 180 - dDeg : dDeg - 180;
+      const analytic = rainbowRadiusAnalytic(n, order);
+
+      document.getElementById('rtNVal').textContent = n.toFixed(4);
+      document.getElementById('rtRVal').textContent = `${rDeg.toFixed(2)}°`;
+      document.getElementById('rtDVal').textContent = `${dDeg.toFixed(2)}°`;
+      document.getElementById('rtElevVal').textContent = `${elevDeg.toFixed(2)}°`;
+      document.getElementById('legendRaySwatch').style.background = wavelengthToColor(state.wavelength, 1);
+
+      const diff = Math.abs(iDeg - analytic.optimalIncidenceDeg);
+      const badge = document.getElementById('causticAlertBadge');
+      if (state.rayMode === 'bundle') {
+        badge.textContent = `✨ 光束焦散模式：平行光在極值角 ${analytic.optimalIncidenceDeg.toFixed(1)}° 附近密集折返形成亮帶！`;
+        badge.className = 'font-bold text-pink-300';
+      } else if (diff < 1.2) {
+        badge.textContent = `🔥 已命中最小偏折角極值 (i ≈ ${analytic.optimalIncidenceDeg.toFixed(1)}°)，光能量高度集中！`;
+        badge.className = 'font-bold text-emerald-300';
+      } else {
+        badge.textContent = `提示：當前偏離最小偏折角極值 (${analytic.optimalIncidenceDeg.toFixed(1)}°) 差 ${diff.toFixed(1)}°`;
+        badge.className = 'font-bold text-cyan-300';
+      }
+    }
+
+    function traceSingleRayThroughDroplet(ctx, cx, cy, R, iDeg, n, order, color, lineWidth, alpha) {
+      const iRad = (iDeg * Math.PI) / 180;
+      const rRad = Math.asin(Math.sin(iRad) / n);
+
+      // 太陽光從左側水平向右射入：
+      // 若為主虹 (order=1)，光線從水滴上半部入射，內部反射 1 次後向左下方出射
+      // 若為副虹 (order=2)，光線從水滴下半部入射，內部反射 2 次後向左上方出射
+      const sign = order === 1 ? -1 : 1; // Canvas Y 軸向下為正，sign=-1 代表上半球
+
+      // 入射點 P0 角度（以水滴中心為原點，左側為 PI）
+      const theta0 = Math.PI + sign * iRad;
+      const p0 = { x: cx + R * Math.cos(theta0), y: cy + R * Math.sin(theta0) };
+
+      // 內部每段弦所對應的圓心角增量 deltaTheta = pi - 2r
+      // 方向沿著光線在圓內旋轉的方向
+      const turnDir = order === 1 ? -1 : 1; // order=1 順時針繞上半部；order=2 逆時針繞下半部
+      const stepAngle = turnDir * (Math.PI - 2 * rRad);
+
+      const points = [p0];
+      let currentTheta = theta0;
+      for (let bounce = 0; bounce <= order; bounce++) {
+        currentTheta += stepAngle;
+        points.push({
+          x: cx + R * Math.cos(currentTheta),
+          y: cy + R * Math.sin(currentTheta)
+        });
+      }
+
+      // 繪製入射平行光線（從畫布左緣到 P0）
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 255, 255, ${Math.min(1, alpha * 0.9)})`;
+      ctx.lineWidth = lineWidth;
+      ctx.beginPath();
+      ctx.moveTo(20, p0.y);
+      ctx.lineTo(p0.x, p0.y);
+      ctx.stroke();
+
+      // 繪製水滴內部折射與反射路徑
+      ctx.strokeStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = alpha > 0.6 ? 10 : 0;
+      ctx.lineWidth = lineWidth;
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let k = 1; k < points.length; k++) {
+        ctx.lineTo(points[k].x, points[k].y);
+      }
+      ctx.stroke();
+
+      // 計算最終出射光線方向向量
+      const exitPt = points[points.length - 1];
+      const outNormalAngle = currentTheta; // 指向圓外法線角
+      // 出射角與法線夾角仍為 iRad，偏轉方向與折射一致
+      const exitRayAngle = outNormalAngle + turnDir * iRad;
+      const rayLen = R * 2.4;
+
+      ctx.beginPath();
+      ctx.moveTo(exitPt.x, exitPt.y);
+      ctx.lineTo(exitPt.x + rayLen * Math.cos(exitRayAngle), exitPt.y + rayLen * Math.sin(exitRayAngle));
+      ctx.stroke();
+
+      // 單道光線模式下繪製法線與入射點光斑
+      if (alpha > 0.6) {
+        ctx.shadowBlur = 0;
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = 'rgba(1, 205, 254, 0.55)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + R * 1.28 * Math.cos(theta0), cy + R * 1.28 * Math.sin(theta0));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 光斑
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(p0.x, p0.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawRayTracingCanvas() {
+      const canvas = document.getElementById('rayCanvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const w = rect.width;
+      const h = rect.height;
+
+      // 清空背景並畫科技座標格線
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(185, 103, 255, 0.14)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < w; gx += 32) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, h);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy < h; gy += 32) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(w, gy);
+        ctx.stroke();
+      }
+
+      const cx = w * 0.56;
+      const cy = h * 0.5;
+      const R = Math.min(w, h) * 0.32;
+
+      // 繪製發光水滴本體
+      const dropGrad = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R);
+      dropGrad.addColorStop(0, 'rgba(1, 205, 254, 0.25)');
+      dropGrad.addColorStop(0.7, 'rgba(185, 103, 255, 0.16)');
+      dropGrad.addColorStop(1, 'rgba(255, 113, 206, 0.35)');
+
+      ctx.save();
+      ctx.fillStyle = dropGrad;
+      ctx.strokeStyle = '#01cdfe';
+      ctx.lineWidth = 2.5;
+      ctx.shadowColor = '#01cdfe';
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // 水平光軸虛線
+      ctx.save();
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.beginPath();
+      ctx.moveTo(15, cy);
+      ctx.lineTo(w - 15, cy);
+      ctx.stroke();
+      ctx.restore();
+
+      const n = interpRefractiveIndex(state.wavelength);
+      const rayColor = wavelengthToColor(state.wavelength, 0.95);
+
+      if (state.rayMode === 'bundle') {
+        // 繪製多道平行光線呈現焦散聚集
+        const bundleColor = wavelengthToColor(state.wavelength, 0.36);
+        for (let ang = 15; ang <= 84; ang += 3) {
+          traceSingleRayThroughDroplet(ctx, cx, cy, R, ang, n, 1, bundleColor, 1.4, 0.35);
+        }
+        // 高亮最佳最小偏折角主光線
+        const opt = rainbowRadiusAnalytic(n, 1).optimalIncidenceDeg;
+        traceSingleRayThroughDroplet(ctx, cx, cy, R, opt, n, 1, rayColor, 3, 1);
+      } else {
+        const order = state.rayMode === 'secondary' ? 2 : 1;
+        traceSingleRayThroughDroplet(ctx, cx, cy, R, state.incidenceAngle, n, order, rayColor, 2.8, 1);
+      }
+
+      // 畫布標註文字
+      ctx.fillStyle = '#05ffa1';
+      ctx.font = 'bold 12px "Orbitron", sans-serif';
+      ctx.fillText(`SUNLIGHT (λ = ${state.wavelength} nm)`, 18, 24);
+      ctx.fillStyle = '#ff71ce';
+      ctx.fillText(`WATER DROPLET (n = ${n.toFixed(4)})`, cx - R * 0.72, cy + R + 24);
+    }
+
+    // =========================================================================
+    // 4. 分頁 2：真實天空雙層彩虹 Canvas
+    // =========================================================================
+    function drawSkyRainbowCanvas() {
+      const canvas = document.getElementById('skyCanvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const w = rect.width;
+      const h = rect.height;
+
+      const horizonY = h * 0.78;
+
+      // 1. 蒸汽波暮光天空漸層
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+      skyGrad.addColorStop(0, '#09021a');
+      skyGrad.addColorStop(0.45, '#1d0944');
+      skyGrad.addColorStop(0.8, '#4a1268');
+      skyGrad.addColorStop(1, '#ff71ce');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, horizonY);
+
+      // 反日點（Antisolar point）設在畫布下方地平線以下，讓 40°~54° 圓弧完整展現
+      const centerX = w * 0.5;
+      const centerY = horizonY + h * 0.42;
+      const pxPerDeg = Math.min(w * 0.85, h * 1.15) / 58;
+
+      // 2. 亞歷山大暗帶（介於主虹 42.3° 與副虹 50.6° 之間）
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, w, horizonY);
+      ctx.clip();
+
+      const darkInnerR = 42.35 * pxPerDeg;
+      const darkOuterR = 50.55 * pxPerDeg;
+      ctx.strokeStyle = 'rgba(5, 1, 15, 0.48)';
+      ctx.lineWidth = darkOuterR - darkInnerR;
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, (darkInnerR + darkOuterR) / 2, Math.PI, Math.PI * 2);
+      ctx.stroke();
+
+      // 3. 繪製連續光譜主虹（400 nm 在內圈 40.58°，650 nm 在外圈 42.31°）
+      for (let wl = 400; wl <= 650; wl += 2) {
+        const n = interpRefractiveIndex(wl);
+        const rDeg = rainbowRadiusAnalytic(n, 1).radius;
+        const radiusPx = rDeg * pxPerDeg;
+        ctx.strokeStyle = wavelengthToColor(wl, 0.34);
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, radiusPx, Math.PI, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 4. 繪製連續光譜副虹（650 nm 在內圈 50.56°，400 nm 在外圈 53.65°，亮度較主虹淡）
+      for (let wl = 400; wl <= 650; wl += 2) {
+        const n = interpRefractiveIndex(wl);
+        const rDeg = rainbowRadiusAnalytic(n, 2).radius;
+        const radiusPx = rDeg * pxPerDeg;
+        ctx.strokeStyle = wavelengthToColor(wl, 0.2);
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, radiusPx, Math.PI, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 5. 量角器刻度環
+      if (state.showAngleGrid) {
+        [40, 42, 51, 54].forEach((deg) => {
+          const rPx = deg * pxPerDeg;
+          ctx.setLineDash([4, 6]);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(centerX, centerY, rPx, Math.PI, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+          ctx.font = '11px "Orbitron", sans-serif';
+          ctx.fillText(`${deg}°`, centerX + rPx * Math.cos(-Math.PI * 0.28) + 4, centerY + rPx * Math.sin(-Math.PI * 0.28));
+        });
+      }
+
+      // 6. 使用者選定波長的高亮追蹤發光弧
+      if (state.showMarkerArc) {
+        const nUser = interpRefractiveIndex(state.wavelength);
+        const pDeg = rainbowRadiusAnalytic(nUser, 1).radius;
+        const sDeg = rainbowRadiusAnalytic(nUser, 2).radius;
+        const markerColor = wavelengthToColor(state.wavelength, 1);
+
+        ctx.save();
+        ctx.strokeStyle = '#ffffff';
+        ctx.shadowColor = markerColor;
+        ctx.shadowBlur = 12;
+        ctx.setLineDash([8, 5]);
+        ctx.lineWidth = 2.2;
+
+        // 主虹標定弧
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, pDeg * pxPerDeg, Math.PI, Math.PI * 2);
+        ctx.stroke();
+
+        // 副虹標定弧
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, sDeg * pxPerDeg, Math.PI, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // 標註標籤
+        ctx.fillStyle = '#05ffa1';
+        ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+        ctx.fillText(`主虹 ${state.wavelength}nm (${pDeg.toFixed(2)}°)`, centerX - pDeg * pxPerDeg * 0.45, centerY - pDeg * pxPerDeg * 0.88);
+        ctx.fillStyle = '#01cdfe';
+        ctx.fillText(`副虹 ${state.wavelength}nm (${sDeg.toFixed(2)}°)`, centerX - sDeg * pxPerDeg * 0.45, centerY - sDeg * pxPerDeg * 0.91);
+      }
+      ctx.restore();
+
+      // 7. 蒸汽波透視網格地面
+      ctx.fillStyle = '#100324';
+      ctx.fillRect(0, horizonY, w, h - horizonY);
+
+      ctx.strokeStyle = '#01cdfe';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      ctx.lineTo(w, horizonY);
+      ctx.stroke();
+
+      // 地面透視輻射線
+      ctx.strokeStyle = 'rgba(255, 113, 206, 0.35)';
+      ctx.lineWidth = 1;
+      for (let i = -8; i <= 8; i++) {
+        ctx.beginPath();
+        ctx.moveTo(centerX + i * 30, horizonY);
+        ctx.lineTo(centerX + i * 110, h);
+        ctx.stroke();
+      }
+      for (let row = 1; row <= 4; row++) {
+        const y = horizonY + Math.pow(row / 4, 1.5) * (h - horizonY);
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      // 方向標示
+      ctx.fillStyle = '#fffb96';
+      ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+      ctx.fillText('▲ 紅外紫內（主虹） / 紅內紫外（副虹）', 14, 24);
+      ctx.fillStyle = '#01cdfe';
+      ctx.fillText('反日點方向 (背對太陽觀測)', centerX - 75, horizonY + 18);
+    }
+
+    // =========================================================================
+    // 5. 分頁 3：邊界防呆測試台 (完全模擬 Python try-except 與 if 邊界)
+    // =========================================================================
+    function showRetroAlert(title, heading, bodyText, codeDetail, isError = true) {
+      const modal = document.getElementById('retroModal');
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalHeading').textContent = heading;
+      document.getElementById('modalHeading').className = isError
+        ? 'font-bold text-base sm:text-lg neon-text-pink'
+        : 'font-bold text-base sm:text-lg neon-text-mint';
+      document.getElementById('modalIcon').textContent = isError ? '🛑' : '✅';
+      document.getElementById('modalBody').textContent = bodyText;
+      document.getElementById('modalCodeDetail').textContent = codeDetail;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function appendGuardLog(rawInput, passed, summary) {
+      const tbody = document.getElementById('guardLogBody');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="p-2 font-mono text-white">${rawInput === '' ? '(空字串)' : rawInput.replace(/</g, '&lt;')}</td>
+        <td class="p-2 font-bold ${passed ? 'text-emerald-300' : 'text-pink-400'}">${passed ? '✅ 通過驗證' : '🛑 防呆攔截'}</td>
+        <td class="p-2 font-mono ${passed ? 'text-cyan-300' : 'text-purple-300'}">${summary}</td>
+      `;
+      tbody.prepend(tr);
+      while (tbody.children.length > 5) {
+        tbody.removeChild(tbody.lastChild);
+      }
+    }
+
+    function executeGuardValidation(rawStr) {
+      const trimmed = rawStr.trim();
+      const term = document.getElementById('guardTerminalOutput');
+      const tag = document.getElementById('guardStatusTag');
+
+      // 嚴格檢查是否為合法數字（模擬 Python float(input())）
+      const isValidNumber = trimmed !== '' && !Number.isNaN(Number(trimmed)) && Number.isFinite(Number(trimmed));
+
+      if (!isValidNumber) {
+        tag.textContent = 'ValueError 攔截';
+        tag.className = 'px-2 py-0.5 rounded bg-pink-500/30 text-pink-300 font-bold';
+        term.innerHTML = `
+          <div class="text-white">&gt;&gt;&gt; 請輸入光波長 (400~650 nm)：${trimmed || '(空值)'}</div>
+          <div class="text-pink-400 font-bold">輸入錯誤 請輸入數字</div>
+          <div class="text-purple-400">[System] except ValueError 已成功攔截非數字輸入，程式安全終止未當機！</div>
+        `;
+        appendGuardLog(trimmed, false, 'ValueError: 非數字');
+        showRetroAlert(
+          '⚠️ PYTHON_VALUE_ERROR_GUARD',
+          '攔截成功：輸入錯誤 請輸入數字',
+          `偵測到非數字輸入「${trimmed || '(空白)'}」。程式已透過 try-except ValueError 機制安全攔截，避免 float() 轉換崩潰！`,
+          'except ValueError: print("輸入錯誤 請輸入數字"); exit()',
+          true
+        );
+        return;
+      }
+
+      const val = Number(trimmed);
+
+      // 邊界條件檢查 (if user_input < 400 or user_input > 650)
+      if (val < 400 || val > 650) {
+        tag.textContent = '邊界超界攔截';
+        tag.className = 'px-2 py-0.5 rounded bg-pink-500/30 text-pink-300 font-bold';
+        term.innerHTML = `
+          <div class="text-white">&gt;&gt;&gt; 請輸入光波長 (400~650 nm)：${val}</div>
+          <div class="text-pink-400 font-bold">輸入錯誤 波長必須介於 400~650 nm</div>
+          <div class="text-purple-400">[System] if user_input &lt; 400 or user_input &gt; 650 條件觸發，已阻擋物理外推誤差！</div>
+        `;
+        appendGuardLog(String(val), false, `超出 [400, 650] 範圍`);
+        showRetroAlert(
+          '⚠️ WAVELENGTH_BOUNDARY_GUARD',
+          '攔截成功：波長必須介於 400~650 nm',
+          `您輸入的數值為 ${val} nm，超出水滴可見光色散資料庫定義域 [400, 650] nm。程式已安全攔截，防止線性內插產生無效物理外推！`,
+          `if ${val} < 400 or ${val} > 650: print("輸入錯誤 波長必須介於 400~650 nm"); exit()`,
+          true
+        );
+        return;
+      }
+
+      // 通過所有防呆檢查 -> 執行計算並同步全站圖表
+      const nUser = interpRefractiveIndex(val);
+      const pNum = rainbowRadiusNumeric(nUser, 1);
+      const sNum = rainbowRadiusNumeric(nUser, 2);
+      const pAna = rainbowRadiusAnalytic(nUser, 1).radius;
+      const sAna = rainbowRadiusAnalytic(nUser, 2).radius;
+
+      tag.textContent = '輸入成功';
+      tag.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold';
+      term.innerHTML = `
+        <div class="text-white">&gt;&gt;&gt; 請輸入光波長 (400~650 nm)：${val}</div>
+        <div class="text-emerald-300 font-bold">輸入成功</div>
+        <div class="text-cyan-300">波長： ${val} nm</div>
+        <div class="text-cyan-300">折射率 (np.interp)： ${nUser.toFixed(6)}</div>
+        <div class="text-pink-300">主虹角度 (數值解 / 解析解)： ${pNum.toFixed(4)}° / ${pAna.toFixed(4)}°</div>
+        <div class="text-pink-300">副虹角度 (數值解 / 解析解)： ${sNum.toFixed(4)}° / ${sAna.toFixed(4)}°</div>
+      `;
+
+      appendGuardLog(String(val), true, `${pAna.toFixed(2)}° / ${sAna.toFixed(2)}°`);
+      syncAllViews(val);
+    }
+
+    // =========================================================================
+    // 6. 分頁 4：色散曲線圖表與對照表
+    // =========================================================================
+    function drawDispersionChart() {
+      const canvas = document.getElementById('chartCanvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const w = rect.width;
+      const h = rect.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { top: 34, right: 28, bottom: 44, left: 54 };
+      const plotW = w - pad.left - pad.right;
+      const plotH = h - pad.top - pad.bottom;
+
+      const minX = 400, maxX = 650;
+      const minY = 39, maxY = 55;
+
+      const toX = (wl) => pad.left + ((wl - minX) / (maxX - minX)) * plotW;
+      const toY = (ang) => pad.top + plotH - ((ang - minY) / (maxY - minY)) * plotH;
+
+      // 網格線
+      ctx.strokeStyle = 'rgba(185, 103, 255, 0.2)';
+      ctx.lineWidth = 1;
+      for (let wl = 400; wl <= 650; wl += 50) {
+        const x = toX(wl);
+        ctx.beginPath();
+        ctx.moveTo(x, pad.top);
+        ctx.lineTo(x, pad.top + plotH);
+        ctx.stroke();
+
+        ctx.fillStyle = '#d8b4fe';
+        ctx.font = '11px "Orbitron", sans-serif';
+        ctx.fillText(`${wl}`, x - 12, pad.top + plotH + 18);
+      }
+
+      for (let ang = 40; ang <= 54; ang += 2) {
+        const y = toY(ang);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + plotW, y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#d8b4fe';
+        ctx.font = '11px "Orbitron", sans-serif';
+        ctx.fillText(`${ang}°`, 14, y + 4);
+      }
+
+      // 座標軸外框
+      ctx.strokeStyle = '#01cdfe';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(pad.left, pad.top, plotW, plotH);
+
+      // 軸標題
+      ctx.fillStyle = '#05ffa1';
+      ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+      ctx.fillText('Wavelength λ (nm)', pad.left + plotW / 2 - 55, h - 10);
+
+      // 繪製主虹基準折線 (wavelengths[:-1], primary[:-1])
+      ctx.save();
+      ctx.strokeStyle = '#ff71ce';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      BASE_WAVELENGTHS.forEach((wl, idx) => {
+        const ang = rainbowRadiusAnalytic(BASE_REFRACTIVE_INDICES[idx], 1).radius;
+        const x = toX(wl);
+        const y = toY(ang);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      BASE_WAVELENGTHS.forEach((wl, idx) => {
+        const ang = rainbowRadiusAnalytic(BASE_REFRACTIVE_INDICES[idx], 1).radius;
+        ctx.fillStyle = '#ff71ce';
+        ctx.beginPath();
+        ctx.arc(toX(wl), toY(ang), 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 繪製副虹基準折線 (wavelengths[:-1], secondary[:-1])
+      ctx.strokeStyle = '#01cdfe';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      BASE_WAVELENGTHS.forEach((wl, idx) => {
+        const ang = rainbowRadiusAnalytic(BASE_REFRACTIVE_INDICES[idx], 2).radius;
+        const x = toX(wl);
+        const y = toY(ang);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      BASE_WAVELENGTHS.forEach((wl, idx) => {
+        const ang = rainbowRadiusAnalytic(BASE_REFRACTIVE_INDICES[idx], 2).radius;
+        ctx.fillStyle = '#01cdfe';
+        ctx.fillRect(toX(wl) - 4, toY(ang) - 4, 8, 8);
+      });
+      ctx.restore();
+
+      // 繪製使用者輸入點（獨立 scatter，絕不被覆蓋！）
+      const uWl = state.wavelength;
+      const uN = interpRefractiveIndex(uWl);
+      const uP = rainbowRadiusAnalytic(uN, 1).radius;
+      const uS = rainbowRadiusAnalytic(uN, 2).radius;
+
+      // 垂直輔助線
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(255, 251, 150, 0.6)';
+      ctx.beginPath();
+      ctx.moveTo(toX(uWl), pad.top);
+      ctx.lineTo(toX(uWl), pad.top + plotH);
+      ctx.stroke();
+      ctx.restore();
+
+      // User Primary (紅點)
+      ctx.save();
+      ctx.fillStyle = '#ff2a6d';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.shadowColor = '#ff2a6d';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(toX(uWl), toY(uP), 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // User Secondary (藍點)
+      ctx.fillStyle = '#3b82f6';
+      ctx.shadowColor = '#01cdfe';
+      ctx.beginPath();
+      ctx.arc(toX(uWl), toY(uS), 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // 標示使用者數值標籤
+      ctx.fillStyle = '#fffb96';
+      ctx.font = 'bold 11px "Orbitron", sans-serif';
+      const labelX = uWl > 570 ? toX(uWl) - 115 : toX(uWl) + 10;
+      ctx.fillText(`User P: ${uP.toFixed(2)}°`, labelX, toY(uP) - 10);
+      ctx.fillText(`User S: ${uS.toFixed(2)}°`, labelX, toY(uS) - 10);
+    }
+
+    function renderDispersionTable() {
+      const tbody = document.getElementById('dispersionTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      BASE_WAVELENGTHS.forEach((wl, idx) => {
+        const n = BASE_REFRACTIVE_INDICES[idx];
+        const pNum = rainbowRadiusNumeric(n, 1);
+        const pAna = rainbowRadiusAnalytic(n, 1).radius;
+        const sNum = rainbowRadiusNumeric(n, 2);
+        const sAna = rainbowRadiusAnalytic(n, 2).radius;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="p-2 font-orbitron text-white">${wl}</td>
+          <td class="p-2 font-mono text-purple-200">${n.toFixed(4)}</td>
+          <td class="p-2 font-mono text-pink-300">${pNum.toFixed(2)}° / ${pAna.toFixed(2)}°</td>
+          <td class="p-2 font-mono text-cyan-300">${sNum.toFixed(2)}° / ${sAna.toFixed(2)}°</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // 最末列加入目前使用者輸入波長列（對應 np.append 後的第 7 筆）
+      const uWl = state.wavelength;
+      const uN = interpRefractiveIndex(uWl);
+      const uPNum = rainbowRadiusNumeric(uN, 1);
+      const uPAna = rainbowRadiusAnalytic(uN, 1).radius;
+      const uSNum = rainbowRadiusNumeric(uN, 2);
+      const uSAna = rainbowRadiusAnalytic(uN, 2).radius;
+
+      const userTr = document.createElement('tr');
+      userTr.className = 'bg-pink-500/20 font-bold';
+      userTr.innerHTML = `
+        <td class="p-2 font-orbitron text-emerald-300">★ ${uWl.toFixed(1).replace(/\.0$/, '')}</td>
+        <td class="p-2 font-mono text-emerald-300">${uN.toFixed(4)}</td>
+        <td class="p-2 font-mono text-pink-200">${uPNum.toFixed(2)}° / ${uPAna.toFixed(2)}°</td>
+        <td class="p-2 font-mono text-cyan-200">${uSNum.toFixed(2)}° / ${uSAna.toFixed(2)}°</td>
+      `;
+      tbody.appendChild(userTr);
+    }
+
+    // =========================================================================
+    // 7. 分頁 5：互動小測驗 (Quiz)
+    // =========================================================================
+    const QUIZ_QUESTIONS = [
+      {
+        q: '1. 關於「主虹」與「副虹（霓）」在水滴內部的反射次數與色彩排列，下列何者正確？',
+        options: [
+          '主虹反射 1 次（紅外紫內）；副虹反射 2 次（紅內紫外）',
+          '主虹反射 2 次（紅內紫外）；副虹反射 1 次（紅外紫內）',
+          '兩者皆反射 1 次，僅因水滴大小不同而分開'
+        ],
+        answer: 0,
+        explain: '主虹經過 1 次內部反射，角半徑約 42° 且紅光在最外圈；副虹多經歷 1 次內部反射（共 2 次），能量較弱且色序反轉為紅內紫外！'
+      },
+      {
+        q: '2. 為什麼在自然界中，我們只在特定視角（約 42° 與 51°）看到明亮的彩虹光環？',
+        options: [
+          '因為其他角度的光線全部被水滴吸收了',
+          '因為出射光在「最小偏折角極值」附近高度聚集（焦散現象）',
+          '因為太陽只發出這兩個角度的光線'
+        ],
+        answer: 1,
+        explain: '當入射角滿足 dD/di = 0 的最小偏折角條件時，大量相鄰入射光線幾乎沿同一方向出射，形成光強極高的焦散亮邊。'
+      },
+      {
+        q: '3. 介於主虹（~42.4°）與副虹（~50.4°）之間較暗的天空區域稱為什麼？',
+        options: [
+          '司乃耳全反射區 (Snell Zone)',
+          '亞歷山大暗帶 (Alexander\'s Dark Band)',
+          '瑞利散射帶 (Rayleigh Band)'
+        ],
+        answer: 1,
+        explain: '由於一次反射光線偏折角皆大於最小偏折角（視角 ≤ 42.4°），而二次反射光線視角 ≥ 50.4°，中間夾層缺乏反射光線進入，故稱為亞歷山大暗帶。'
+      },
+      {
+        q: '4. 在本專題的 Python 程式除錯（AI Bug Fix）中，為什麼繪製折線時必須寫 wavelengths[:-1]？',
+        options: [
+          '因為最後一筆是使用者輸入的任意波長（np.append 加入），若連進折線會導致折線亂跳並覆蓋紅藍標記點',
+          '因為最後一筆資料是負數需要刪除',
+          '因為 matplotlib 最多只能畫 6 個點'
+        ],
+        answer: 0,
+        explain: 'np.append 把使用者輸入接在陣列尾端（第 7 筆），繪製基準曲線時排除最後一筆 [:-1]，再用 plt.scatter 獨立標出紅點與藍點，圖表才不會錯亂！'
+      },
+      {
+        q: '5. 當現場同學輸入波長「800」或英文「abc」時，程式如何防止當機或物理外推錯誤？',
+        options: [
+          '自動把 800 改成 650 繼續算',
+          '用 try-except ValueError 攔截非數字，並用 if user_input < 400 or user_input > 650 攔截超界輸入',
+          '直接忽略輸入並關閉視窗'
+        ],
+        answer: 1,
+        explain: '雙重防呆設計確保非數字與超出可見光資料庫 [400, 650] nm 的數值都會明確印出錯誤提示並安全結束，不會產生無效外推！'
+      }
+    ];
+
+    let quizAnswers = new Array(QUIZ_QUESTIONS.length).fill(null);
+
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      document.getElementById('quizTotalText').textContent = QUIZ_QUESTIONS.length;
+      const score = quizAnswers.filter((ans, idx) => ans === QUIZ_QUESTIONS[idx].answer).length;
+      document.getElementById('quizScoreText').textContent = score;
+
+      container.innerHTML = '';
+      QUIZ_QUESTIONS.forEach((item, qIdx) => {
+        const chosen = quizAnswers[qIdx];
+        const card = document.createElement('div');
+        card.className = 'bg-[#0e0322]/95 border border-purple-600/80 rounded-xl p-4 space-y-2.5';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'font-bold text-sm sm:text-base text-white';
+        titleEl.textContent = item.q;
+        card.appendChild(titleEl);
+
+        const optList = document.createElement('div');
+        optList.className = 'space-y-2';
+
+        item.options.forEach((optText, oIdx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          let btnStyle = 'bg-[#1a083b] border-purple-500/60 text-purple-100 hover:border-cyan-400';
+          if (chosen !== null) {
+            if (oIdx === item.answer) {
+              btnStyle = 'bg-emerald-500/25 border-emerald-400 text-emerald-200 font-bold';
+            } else if (oIdx === chosen) {
+              btnStyle = 'bg-pink-500/25 border-pink-400 text-pink-200';
+            } else {
+              btnStyle = 'bg-[#120428] border-purple-800 text-purple-400 opacity-70';
+            }
+          }
+          btn.className = `w-full text-left text-xs sm:text-sm p-2.5 rounded-lg border transition ${btnStyle}`;
+          btn.textContent = `${String.fromCharCode(65 + oIdx)}. ${optText}`;
+          btn.addEventListener('click', () => {
+            quizAnswers[qIdx] = oIdx;
+            renderQuiz();
+          });
+          optList.appendChild(btn);
+        });
+
+        card.appendChild(optList);
+
+        if (chosen !== null) {
+          const isCorrect = chosen === item.answer;
+          const fb = document.createElement('div');
+          fb.className = `text-xs p-2.5 rounded-lg border ${
+            isCorrect
+              ? 'bg-emerald-500/10 border-emerald-400/50 text-emerald-200'
+              : 'bg-pink-500/10 border-pink-400/50 text-pink-200'
+          }`;
+          fb.innerHTML = `<strong>${isCorrect ? '🎉 答對了！' : '💡 再想一下：'}</strong> ${item.explain}`;
+          card.appendChild(fb);
+        }
+
+        container.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 8. 事件綁定與初始化
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // 分頁切換
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-tab');
+          tabBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          tabPanels.forEach((panel) => {
+            if (panel.id === `tab-${target}`) {
+              panel.classList.remove('hidden');
+            } else {
+              panel.classList.add('hidden');
+            }
+          });
+
+          // 切換到可見分頁後重繪 Canvas 確保尺寸正確
+          setTimeout(() => {
+            drawRayTracingCanvas();
+            drawSkyRainbowCanvas();
+            drawDispersionChart();
+          }, 20);
+        });
+      });
+
+      // 分頁 1 控制項
+      const incSlider = document.getElementById('incAngleSlider');
+      incSlider.addEventListener('input', (e) => {
+        state.incidenceAngle = parseFloat(e.target.value);
+        document.getElementById('incAngleVal').textContent = state.incidenceAngle.toFixed(1);
+        updateRayTraceMathPanel();
+        drawRayTracingCanvas();
+      });
+
+      document.getElementById('rayWaveSlider').addEventListener('input', (e) => {
+        syncAllViews(parseFloat(e.target.value));
+      });
+
+      document.getElementById('snapOptimalAngleBtn').addEventListener('click', () => {
+        const n = interpRefractiveIndex(state.wavelength);
+        const order = state.rayMode === 'secondary' ? 2 : 1;
+        const opt = rainbowRadiusAnalytic(n, order).optimalIncidenceDeg;
+        state.incidenceAngle = parseFloat(opt.toFixed(1));
+        incSlider.value = state.incidenceAngle;
+        document.getElementById('incAngleVal').textContent = state.incidenceAngle.toFixed(1);
+        updateRayTraceMathPanel();
+        drawRayTracingCanvas();
+      });
+
+      const modeBtns = {
+        primary: document.getElementById('modePrimaryBtn'),
+        secondary: document.getElementById('modeSecondaryBtn'),
+        bundle: document.getElementById('modeBundleBtn')
+      };
+
+      function setRayMode(mode) {
+        state.rayMode = mode;
+        Object.entries(modeBtns).forEach(([k, btn]) => {
+          if (k === mode) {
+            btn.className = 'vp-action-btn rounded-lg py-2 px-2 text-xs sm:text-sm';
+          } else {
+            btn.className = 'vp-chip-btn rounded-lg py-2 px-2 text-xs sm:text-sm font-bold';
+          }
+        });
+        updateRayTraceMathPanel();
+        drawRayTracingCanvas();
+      }
+
+      modeBtns.primary.addEventListener('click', () => setRayMode('primary'));
+      modeBtns.secondary.addEventListener('click', () => setRayMode('secondary'));
+      modeBtns.bundle.addEventListener('click', () => setRayMode('bundle'));
+
+      // 分頁 2 控制項
+      document.getElementById('skyWaveSlider').addEventListener('input', (e) => {
+        syncAllViews(parseFloat(e.target.value));
+      });
+      document.getElementById('toggleMarkerArc').addEventListener('change', (e) => {
+        state.showMarkerArc = e.target.checked;
+        drawSkyRainbowCanvas();
+      });
+      document.getElementById('toggleAngleGrid').addEventListener('change', (e) => {
+        state.showAngleGrid = e.target.checked;
+        drawSkyRainbowCanvas();
+      });
+
+      // 分頁 3 防呆測試控制項
+      const guardInput = document.getElementById('guardTextInput');
+      document.getElementById('runGuardTestBtn').addEventListener('click', () => {
+        executeGuardValidation(guardInput.value);
+      });
+      guardInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') executeGuardValidation(guardInput.value);
+      });
+
+      document.querySelectorAll('.quick-test-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.getAttribute('data-val');
+          guardInput.value = val;
+          executeGuardValidation(val);
+        });
+      });
+
+      document.getElementById('clearLogBtn').addEventListener('click', () => {
+        document.getElementById('guardLogBody').innerHTML = '';
+      });
+
+      // 彈窗關閉控制
+      const closeModal = () => {
+        const modal = document.getElementById('retroModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      document.getElementById('closeModalTopBtn').addEventListener('click', closeModal);
+      document.getElementById('retroModal').addEventListener('click', (e) => {
+        if (e.target.id === 'retroModal') closeModal();
+      });
+
+      // 分頁 5 重設測驗
+      document.getElementById('resetQuizBtn').addEventListener('click', () => {
+        quizAnswers = new Array(QUIZ_QUESTIONS.length).fill(null);
+        renderQuiz();
+      });
+
+      // 視窗縮放自動重繪所有 Canvas
+      window.addEventListener('resize', () => {
+        drawRayTracingCanvas();
+        drawSkyRainbowCanvas();
+        drawDispersionChart();
+      });
+
+      // 初始化全站渲染
+      renderQuiz();
+      syncAllViews(589);
+    });
+  </script>
+</body>
+</html>
